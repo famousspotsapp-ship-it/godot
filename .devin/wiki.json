@@ -1,0 +1,182 @@
+{
+  "repo_notes": [
+    {
+      "content": "This repository (famousspotsapp-ship-it/godot) is a fork of Godot Engine 4.7.0-beta (see version.py: major=4, minor=7, patch=0, status=\"beta\") that bundles a custom Game Boy-style side-scrolling beat-'em-up mini game in the top-level steel_streets/ directory (added in PR #2). Prioritize documenting both the Godot 4.7-beta engine architecture and the fork-specific steel_streets/ project accurately from its actual source files.",
+      "author": "Devin"
+    },
+    {
+      "content": "Local Linux build and test workflow used by this team: build the editor with tests via `scons tests=yes target=editor dev_build=yes -j$(nproc)` (linking requires ~8 GB RAM/swap), run C++ doctest suites headless via `./bin/godot.linuxbsd.editor.dev.x86_64 --headless --test` (filter with `--test-case=\"*Pattern*\"`), and launch the bundled demo game via `./bin/godot.linuxbsd.editor.dev.x86_64 --path steel_streets`.",
+      "author": "Devin"
+    },
+    {
+      "content": "When documenting Steel Streets (steel_streets/), read files directly under steel_streets/ (project.godot, README.md, scenes/*.tscn, scripts/*.gd, tools/gen_assets.py) rather than generic modules/gdscript/ C++ compiler files. Note that steel_streets/project.godot declares config/features=[\"4.3\", \"GL Compatibility\"] while the surrounding engine tree is 4.7.0-beta.",
+      "author": "Devin"
+    }
+  ],
+  "pages": [
+    {
+      "title": "Overview",
+      "purpose": "High-level architecture of this Godot 4.7.0-beta fork, top-level directory layout (core/, scene/, servers/, drivers/, modules/, platform/, editor/, doc/, tests/, thirdparty/, and the bundled steel_streets/ project), and subsystem relationships.",
+      "parent": null,
+      "page_notes": [
+        {
+          "content": "Include steel_streets/ in the top-level directory layout diagram and summary. Ensure scene layer class paths point to scene/main/node.h and scene/gui/control.h rather than editor/editor_node.h.",
+          "author": "Devin"
+        }
+      ]
+    },
+    {
+      "title": "Engine Startup and Main Loop",
+      "purpose": "Document Main::setup, Main::setup2, subsystem registration, CLI argument parsing, and Main::iteration in main/main.cpp.",
+      "parent": "Overview"
+    },
+    {
+      "title": "Building from Source (SCons)",
+      "purpose": "Document SConstruct, methods.py, version.py (Godot 4.7.0-beta), platform/*/detect.py, SCsub conventions, SCU/LTO options, and the team's local Linux editor+tests build command.",
+      "parent": "Overview",
+      "page_notes": [
+        {
+          "content": "Document the team's standard Linux dev build command: `scons tests=yes target=editor dev_build=yes -j$(nproc)` (produces `./bin/godot.linuxbsd.editor.dev.x86_64` and requires ~8 GB memory/swap during linking).",
+          "author": "Devin"
+        }
+      ]
+    },
+    {
+      "title": "Steel Streets Demo Game",
+      "purpose": "Document the bundled steel_streets/ Godot project: project.godot configuration, GameManager autoload and scene flow, procedural Level 1 construction, player/enemy/boss/HUD scripts, physics layers, and input bindings.",
+      "parent": "Overview",
+      "page_notes": [
+        {
+          "content": "Ground this page exclusively in steel_streets/ files (project.godot, README.md, scenes/*.tscn, scripts/*.gd). Do NOT fill this page with modules/gdscript/ C++ parser/VM internals (those belong in GDScript Compiler and VM).",
+          "author": "Devin"
+        },
+        {
+          "content": "Cover concrete architecture details: (1) 160x144 internal viewport scaled to 640x576 with viewport stretch mode, nearest-neighbor filtering (default_texture_filter=0), pixel snapping, and gl_compatibility renderer; (2) 8 named 2D physics layers (world, player, player_hitbox, enemy, enemy_hitbox, ladder, pickup, hazard); (3) GameManager autoload (scripts/game_manager.gd) managing 3 lives, 5 HP, score, signals, and transitions across title_screen.tscn -> splash_screen.tscn -> level_1.tscn -> victory.tscn / game_over.tscn; (4) procedural Level 1 builder (scripts/level_1.gd) creating a 100x9 tile world (16x16 tiles), TileSet/TileSetAtlasSource, background/foreground TileMap layers, platforms, ladders, spikes, question blocks, 6 foot soldiers, 2 shuriken throwers, boss, player, and HUD; (5) entity hierarchy (player.gd, enemy_base.gd -> foot_soldier.gd, shuriken_thrower.gd, boss.gd with PAUSE/WINDUP/CHARGE/RECOVER state machine, projectile.gd, question_block.gd, hud.gd) and runtime horizontal sprite-sheet slicing via AnimUtil.build() in scripts/anim_util.gd.",
+          "author": "Devin"
+        }
+      ]
+    },
+    {
+      "title": "Steel Streets Asset Pipeline",
+      "purpose": "Document steel_streets/tools/gen_assets.py and how all 4-color Game Boy PNG sprites and chiptune WAV audio files are synthesized programmatically from code.",
+      "parent": "Steel Streets Demo Game",
+      "page_notes": [
+        {
+          "content": "Correct the misconception that tools/gen_assets.py compresses or preprocesses raw external art/audio files. In reality, steel_streets/tools/gen_assets.py synthesizes every PNG sprite (via Pillow from character-grid rows using the 4-color Game Boy palette #e0f8d0, #88c070, #346856, #081820) and every chiptune WAV sound effect and BGM loop (via Python wave/math/struct) directly from code. Run with `python3 steel_streets/tools/gen_assets.py` (requires Pillow).",
+          "author": "Devin"
+        }
+      ]
+    },
+    {
+      "title": "Core Layer",
+      "purpose": "Overview of core/ foundational systems: Object/ClassDB, Variant and containers, math, resources/IO, OS/threading, and input/networking.",
+      "parent": null
+    },
+    {
+      "title": "Object Model, ClassDB and GDExtension",
+      "purpose": "Document Object, RefCounted, ClassDB registration, signals, properties, and GDExtension bindings in core/object/ and core/extension/.",
+      "parent": "Core Layer"
+    },
+    {
+      "title": "Variant, Strings and Containers",
+      "purpose": "Document Variant dynamic typing, String/StringName/NodePath, and core templates/containers (Vector, HashMap, LocalVector, RID) in core/variant/, core/string/, and core/templates/.",
+      "parent": "Core Layer"
+    },
+    {
+      "title": "Resources, Serialization and File Access",
+      "purpose": "Document Resource, ResourceLoader/ResourceSaver, FileAccess, DirAccess, and binary/text scene and resource formats in core/io/.",
+      "parent": "Core Layer"
+    },
+    {
+      "title": "Configuration, OS Abstraction and Input",
+      "purpose": "Document ProjectSettings, Engine, OS abstraction, WorkerThreadPool/threading, Input/InputMap, and networking in core/config/, core/os/, and core/input/.",
+      "parent": "Core Layer"
+    },
+    {
+      "title": "Scene System",
+      "purpose": "Overview of scene/: SceneTree, Node hierarchy, Viewports/Windows, GUI Controls, 2D/3D nodes, and animation.",
+      "parent": null
+    },
+    {
+      "title": "Node Tree, Viewport and Window",
+      "purpose": "Document Node lifecycle, SceneTree execution loop, Viewport rendering/input propagation, and Window management in scene/main/.",
+      "parent": "Scene System"
+    },
+    {
+      "title": "GUI Framework and Theming",
+      "purpose": "Document Control layout, containers, text/item/button/popup widgets, ThemeDB, and StyleBox resources in scene/gui/ and scene/theme/.",
+      "parent": "Scene System"
+    },
+    {
+      "title": "2D and 3D Nodes and Animation",
+      "purpose": "Document CanvasItem/Node2D/TileMap/PhysicsBody2D, Node3D/MeshInstance3D/Camera3D, and AnimationPlayer/AnimationTree/Tween in scene/2d/, scene/3d/, and scene/animation/.",
+      "parent": "Scene System"
+    },
+    {
+      "title": "Servers Layer",
+      "purpose": "Overview of low-level servers in servers/: RenderingServer, PhysicsServer2D/3D, NavigationServer, AudioServer, TextServer, and XRServer.",
+      "parent": null
+    },
+    {
+      "title": "Rendering Architecture and Drivers",
+      "purpose": "Document RenderingServer, Forward Clustered, Mobile, and GLES3/Compatibility renderers, RenderingDevice, Vulkan/D3D12/Metal/GLES3 drivers, shaders, and post-processing in servers/rendering/ and drivers/.",
+      "parent": "Servers Layer"
+    },
+    {
+      "title": "Physics, Navigation, Audio and Text Servers",
+      "purpose": "Document GodotPhysics2D/3D, NavigationServer2D/3D, AudioServer/AudioStreamPlayer, TextServer/HarfBuzz/FreeType fonts, and XR servers in servers/.",
+      "parent": "Servers Layer"
+    },
+    {
+      "title": "Scripting Languages",
+      "purpose": "Overview of Godot's scripting architecture (ScriptLanguage/ScriptInstance), GDScript, and C#/.NET integration.",
+      "parent": null
+    },
+    {
+      "title": "GDScript Compiler, VM and Editor Tooling",
+      "purpose": "Document GDScript tokenizer, parser, analyzer, bytecode compiler, VM execution, LSP, and editor integration in modules/gdscript/.",
+      "parent": "Scripting Languages"
+    },
+    {
+      "title": "C# / .NET Integration",
+      "purpose": "Document Mono/.NET runtime hosting, GodotSharp glue, GodotTools, Godot.NET.Sdk, and C# source generators in modules/mono/.",
+      "parent": "Scripting Languages"
+    },
+    {
+      "title": "Editor",
+      "purpose": "Document EditorNode, docks, settings, Inspector and property editors, 2D/3D scene editors and plugins, asset import pipeline, export system, and debugger/profilers in editor/.",
+      "parent": null
+    },
+    {
+      "title": "Platform Ports and Drivers",
+      "purpose": "Document DisplayServer implementations and platform ports across LinuxBSD, Windows, macOS, Android, iOS, visionOS, and Web in platform/ and drivers/.",
+      "parent": null
+    },
+    {
+      "title": "Modules and Thirdparty",
+      "purpose": "Document the C++ module registration system (modules/SCsub, register_types) and vendored third-party libraries in thirdparty/.",
+      "parent": null
+    },
+    {
+      "title": "Development Workflow",
+      "purpose": "Overview of testing, GitHub Actions CI, pre-commit static checks, XML class reference documentation, and code style conventions.",
+      "parent": null
+    },
+    {
+      "title": "Test Suite",
+      "purpose": "Document the doctest C++ test harness (tests/test_main.cpp, tests/test_macros.h), DisplayServerMock, test categories across core/scene/servers/modules, and how to run tests locally.",
+      "parent": "Development Workflow",
+      "page_notes": [
+        {
+          "content": "Include exact local invocation commands: build with `scons tests=yes target=editor dev_build=yes -j$(nproc)` and execute via `./bin/godot.linuxbsd.editor.dev.x86_64 --headless --test` (or filter with `--test-case=\"*AnimationPlayer*\"`).",
+          "author": "Devin"
+        }
+      ]
+    },
+    {
+      "title": "Continuous Integration and Code Style",
+      "purpose": "Document .github/workflows/ (runner.yml, static_checks.yml, platform build matrices), .pre-commit-config.yaml hooks, clang-format/clang-tidy/ruff/mypy, and XML doc validation.",
+      "parent": "Development Workflow"
+    }
+  ]
+}
